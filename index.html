@@ -58,8 +58,8 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function el(tag,at,...kids){const e=document.createElement(tag);for(const k in at||{}){if(k==="class")e.className=at[k];else if(k.slice(0,2)==="on")e[k]=at[k];else e.setAttribute(k,at[k])}kids.flat().forEach(c=>c!=null&&e.append(c));return e}
 let S={l:0,m:"pm",h:{date:today()},a:{},ph:{},sc:{date:today(),spares:[{n:"",q:""}]},sp:{}};
-try{const d=JSON.parse(localStorage.getItem("fr")||"null");if(d){S.l=d.l||0;S.m=d.m||"pm";S.h=d.h||S.h;S.a=d.a||{};S.sc=Object.assign(S.sc,d.sc||{})}}catch(e){}
-function save(){try{localStorage.setItem("fr",JSON.stringify({l:S.l,m:S.m,h:S.h,a:S.a,sc:S.sc}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("fr")||"null");if(d){S.l=d.l||0;S.m=d.m||"pm";S.h=d.h||S.h;S.a=d.a||{};S.sc=Object.assign(S.sc,d.sc||{});if(d.d!==today()){S.h.date=today();S.sc.date=today()}}}catch(e){}
+function save(){try{localStorage.setItem("fr",JSON.stringify({l:S.l,m:S.m,h:S.h,a:S.a,sc:S.sc,d:today()}))}catch(e){}}
 function sites(){try{const x=JSON.parse(localStorage.getItem("sites")||"null");if(x&&x.length)return x}catch(e){}return SITES}
 function parseCsv(tx){const rows=tx.split(/\r?\n/).map(r=>r.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,""))).filter(r=>r[0]&&r[1]);
 let ix=[0,1,2,3,4,5];if(rows[0]&&/code/i.test(rows[0][0])){const h=rows.shift().map(x=>x.toLowerCase()),f=re=>h.findIndex(x=>re.test(x));ix=[f(/code/),f(/name/),f(/city/),f(/active/),f(/^ac/),f(/full/)]}
@@ -85,7 +85,7 @@ function siteField(o){
   const stl=[],seen={};sites().forEach(x=>{if(x[6]&&!seen[x[6]]){seen[x[6]]=1;stl.push(x[6])}});
   const sel=el("select",{},el("option",{value:""},t("allst")),stl.map(x=>el("option",{value:x},x)));sel.value=SF;
   sel.onchange=()=>{SF=sel.value;try{localStorage.setItem("sf",SF)}catch(e){}fillSites()};
-  const i=el("input",{list:"sl",placeholder:t("site"),value:o.site||""});i.oninput=()=>{o.site=i.value;save()};
+  const i=el("input",{list:"sl",placeholder:t("site"),value:o.site||""});i.oninput=()=>{o.site=i.value;save()};i.onfocus=()=>i.select();
   return (stl.length>1?[el("label",{},t("state")),sel]:[]).concat([el("label",{},t("site")),i])}
 function fld(o,k,lab,type){const i=el("input",{type:type||"text",value:o[k]||""});i.oninput=()=>{o[k]=i.value;save()};return [el("label",{},lab),i]}
 function render(){
@@ -168,7 +168,7 @@ async function send(b){
 function refreshDone(){if(!CFG.api)return;const miss=()=>{if(!sites().length)setSt(t("nolist"))};
   const k=getKey();if(!k)return miss();const mo=today().slice(0,7);
   fetch(CFG.api+"?a=sites&k="+encodeURIComponent(k)+"&mo="+mo).then(r=>r.json()).then(j=>{
-    if(j.ok){const ch=localStorage.getItem("sites")!==JSON.stringify(j.sites);localStorage.setItem("sites",JSON.stringify(j.sites));DONE=new Set(j.done);localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}));setSt("");ch?render():fillSites()}
+    if(j.ok){const ch=localStorage.getItem("sites")!==JSON.stringify(j.sites);localStorage.setItem("sites",JSON.stringify(j.sites));DONE=new Set(j.done);localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}));setSt("");const stale=(S.h.site&&!findSite(S.h.site))||(S.sc.site&&!findSite(S.sc.site));if(stale){if(S.h.site&&!findSite(S.h.site))S.h.site="";if(S.sc.site&&!findSite(S.sc.site))S.sc.site="";save()}(ch||stale)?render():fillSites()}
     else{if(j.e==="key")localStorage.removeItem("tk");miss()}}).catch(miss)}
 window.addEventListener("online",flush);
 render();
