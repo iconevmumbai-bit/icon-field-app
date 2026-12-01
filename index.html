@@ -27,7 +27,7 @@ h2{font-size:1rem;margin:0 0 8px;background:#eaf1fb;padding:8px;border-radius:6p
 <datalist id="sl"></datalist>
 <script>
 // ===== EDIT THIS: site list [code, name, city]. Or use "Update site list (CSV)" in the app. =====
-const SITES=[["MHCGS000302","Kakaji Ni Wadi","Panvel"]];
+const SITES=[];
 // ===== After deploying the Google Apps Script, paste its Web app URL and your team code here =====
 const CFG={api:"",key:""};
 const T={
@@ -36,7 +36,7 @@ yes:["Yes","हाँ"],no:["No","नहीं"],na:["N/A","लागू नह�
 tk:["Ticket no. (optional)","टिकट नंबर (वैकल्पिक)"],bf:["Before work photos","काम से पहले की फोटो"],selfie:["Selfie","सेल्फी"],ppe:["Safety PPE","सुरक्षा PPE"],tools:["Tools","औज़ार"],spr:["Spares","स्पेयर"],
 af:["After work photos","काम के बाद की फोटो"],res:["Resolution","समाधान"],oth:["Other (write below)","अन्य (नीचे लिखें)"],spc:["Spares consumed","उपयोग किए गए स्पेयर"],itm:["Spare name","स्पेयर का नाम"],qty:["Qty","मात्रा"],
 add:["+ Add spare","+ स्पेयर जोड़ें"],spp:["Consumed spare photos","उपयोग किए स्पेयर की फोटो"],sel:["Select…","चुनें…"],ps:["Punch points","पंच पॉइंट"],none:["None","कोई नहीं"],csv:["Update site list (CSV: code,name,city)","साइट सूची अपडेट करें (CSV)"],clr:["Clear form","फ़ॉर्म साफ़ करें"],
-ty_full:["Full PM this month: AC + DC chargers","इस महीने पूर्ण PM: AC + DC चार्जर"],ty_dc:["This month: DC chargers only","इस महीने: केवल DC चार्जर"],ty_dcs:["DC chargers only (no AC at this site)","केवल DC चार्जर (इस साइट पर AC नहीं)"],sub:["Submit to office","ऑफिस को भेजें"],pend:["Pending PM this month","इस महीने बाकी PM"],saved:["Saved on phone. It will upload when network is available.","फ़ोन में सेव हुआ। नेटवर्क आने पर अपलोड होगा।"],upl:["Uploading","अपलोड हो रहा है"],upok:["✓ Sent to office","✓ ऑफिस को भेज दिया गया"],nocfg:["Upload is not set up yet.","अपलोड अभी सेट नहीं है।"],orem:["Overall remarks","कुल टिप्पणी"],code:["Enter team code","टीम कोड डालें"],badkey:["Wrong team code. Reload the app and enter it again.","टीम कोड गलत है। ऐप फिर खोलकर सही कोड डालें।"],allst:["All states","सभी राज्य"],state:["State","राज्य"],need:["Please select a site from the list.","कृपया सूची से साइट चुनें।"],sph:["Section photos","सेक्शन की फोटो"]};
+ty_full:["Full PM this month: AC + DC chargers","इस महीने पूर्ण PM: AC + DC चार्जर"],ty_dc:["This month: DC chargers only","इस महीने: केवल DC चार्जर"],ty_dcs:["DC chargers only (no AC at this site)","केवल DC चार्जर (इस साइट पर AC नहीं)"],sub:["Submit to office","ऑफिस को भेजें"],pend:["Pending PM this month","इस महीने बाकी PM"],saved:["Saved on phone. It will upload when network is available.","फ़ोन में सेव हुआ। नेटवर्क आने पर अपलोड होगा।"],upl:["Uploading","अपलोड हो रहा है"],upok:["✓ Sent to office","✓ ऑफिस को भेज दिया गया"],nocfg:["Upload is not set up yet.","अपलोड अभी सेट नहीं है।"],orem:["Overall remarks","कुल टिप्पणी"],code:["Enter team code","टीम कोड डालें"],badkey:["Wrong team code. Reload the app and enter it again.","टीम कोड गलत है। ऐप फिर खोलकर सही कोड डालें।"],allst:["All states","सभी राज्य"],state:["State","राज्य"],nolist:["Site list not loaded. Check network, reload, and enter the correct team code.","साइट सूची लोड नहीं हुई। नेटवर्क देखें, पेज फिर खोलें और सही टीम कोड डालें।"],need:["Please select a site from the list.","कृपया सूची से साइट चुनें।"],sph:["Section photos","सेक्शन की फोटो"]};
 const RES=[["Replaced faulty part","खराब पार्ट बदला गया"],["Charger reset / restarted","चार्जर रीसेट / रीस्टार्ट किया"],["Software / firmware updated","सॉफ्टवेयर / फर्मवेयर अपडेट किया"],["Loose connection tightened","ढीला कनेक्शन कसा गया"],["Cleaned and tested OK","सफाई कर जाँच ठीक"],["No fault found, tested OK","कोई खराबी नहीं मिली, जाँच ठीक"],["Customer / vehicle side issue","ग्राहक / वाहन की समस्या"],["Escalated, pending","आगे भेजा गया, लंबित"]];
 const SEC=[
 ["Transformer / HT Yard / Substation (Look & Listen)","ट्रांसफॉर्मर / एचटी यार्ड / सबस्टेशन (देखें और सुनें)","Visual inspection for transformer oil leakage; listen for abnormal sound|SEB meter working, display visible, enclosure intact with seal|Dedicated Neutral Earthing (2 nos) & Body Earthing (2 nos) provided|Neutral connection proper with earth pit, not mixed with body earthing|LT side fuses present, rating sufficient for full charger capacity|Condition of terminations/cables exposed to direct sunlight|Lightning Arrester provided, undamaged, connected to dedicated earth pit"],
@@ -165,10 +165,11 @@ async function send(b){
   await idb("put",{rid:r.m.type+"_"+r.m.code+"_"+Date.now().toString(36),m:r.m,h:STY+'<p class="np"><button onclick="print()">Print / Save as PDF</button></p>'+r.h,ph:ph});
   if(r.m.type==="PM"){S.h={date:today()};S.a={};S.ph={}}else{S.sc={date:today(),spares:[{n:"",q:""}]};S.sp={}}
   save();render();window.scrollTo(0,0);flush()}
-function refreshDone(){if(!CFG.api)return;const k=getKey();if(!k)return;const mo=today().slice(0,7);
+function refreshDone(){if(!CFG.api)return;const miss=()=>{if(!sites().length)setSt(t("nolist"))};
+  const k=getKey();if(!k)return miss();const mo=today().slice(0,7);
   fetch(CFG.api+"?a=sites&k="+encodeURIComponent(k)+"&mo="+mo).then(r=>r.json()).then(j=>{
-    if(j.ok){localStorage.setItem("sites",JSON.stringify(j.sites));DONE=new Set(j.done);localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}));fillSites()}
-    else if(j.e==="key")localStorage.removeItem("tk")}).catch(()=>{})}
+    if(j.ok){const ch=localStorage.getItem("sites")!==JSON.stringify(j.sites);localStorage.setItem("sites",JSON.stringify(j.sites));DONE=new Set(j.done);localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}));setSt("");ch?render():fillSites()}
+    else{if(j.e==="key")localStorage.removeItem("tk");miss()}}).catch(miss)}
 window.addEventListener("online",flush);
 render();
 function start(){refreshDone();idb("all").then(q=>{if(q.length){setSt(t("saved"));flush()}}).catch(()=>{})}
