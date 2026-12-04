@@ -17,26 +17,39 @@ h2{font-size:1rem;margin:0 0 8px;background:#eaf1fb;padding:8px;border-radius:6p
 .seg{display:flex;gap:4px;margin:4px 0}.seg button{flex:1;padding:7px}.seg .y{background:#1a7f37;color:#fff}.seg .n{background:#c62828;color:#fff}.seg .a{background:#777;color:#fff}
 .th{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.th img{width:64px;height:64px;object-fit:cover;border-radius:6px}
 .sp{display:flex;gap:6px}.sp input:first-child{flex:3}.sp input+input{flex:1}
-#st{position:sticky;top:0;z-index:9;background:#fff3cd;padding:8px;text-align:center;display:none}small{color:#566}#rep{display:none}
+#st{position:sticky;top:0;z-index:9;background:#fff3cd;padding:8px;text-align:center;display:none}.cb{position:relative}.cb ul{position:absolute;left:0;right:0;top:100%;margin:-6px 0 0;padding:0;list-style:none;z-index:30;max-height:32vh;overflow-y:auto;background:#fff;border:1px solid #6b8;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25)}.cb li{padding:10px;border-bottom:1px solid #eee;font-size:.95rem}.cb li small{display:block;color:#566}.cb li.mu{color:#667;font-size:.85rem}small{color:#566}#rep{display:none}
 @media print{body>*:not(#rep){display:none!important}#rep{display:block;font-size:11px;color:#000}
 #rep table{width:100%;border-collapse:collapse;margin-bottom:8px}#rep td,#rep th{border:1px solid #888;padding:3px;text-align:left;vertical-align:top}
 #rep h3{background:#ddd;padding:4px;margin:10px 0 4px;page-break-after:avoid}.pr td{background:#ffd6d6;font-weight:bold}
 #rep img{width:48%;height:auto;margin:1%;border:1px solid #888;page-break-inside:avoid}#rep tr{page-break-inside:avoid}}
 </style></head><body>
-<div id="st"></div><main id="app"></main><div id="rep"></div>
+<div id="warn" style="display:none;background:#fff3cd;padding:10px;text-align:center;font:14px sans-serif"></div><div id="st"></div><main id="app"></main><div id="rep"></div>
 <datalist id="sl"></datalist>
+<script>
+(function(){
+ if(!Array.prototype.flat)Array.prototype.flat=function(){var o=[];(function f(a){for(var i=0;i<a.length;i++){if(Array.isArray(a[i]))f(a[i]);else o.push(a[i])}})(this);return o};
+ if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var t=String(this);c=c||" ";while(t.length<n)t=c+t;return t};
+ if(!Object.values)Object.values=function(o){return Object.keys(o).map(function(k){return o[k]})};
+ if(!Element.prototype.append)Element.prototype.append=function(){for(var i=0;i<arguments.length;i++){var c=arguments[i];this.appendChild(c&&c.nodeType?c:document.createTextNode(String(c)))}};
+ var errs=[];window.onerror=function(m,u,l){errs.push(m+" ("+l+")")};
+ var w=document.getElementById("warn");
+ if(/UCBrowser|Opera Mini|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent)){w.style.display="block";w.textContent="For best results open this link in Chrome (Android) or Safari (iPhone)."}
+ setTimeout(function(){if(!window.__ok){w.style.display="block";w.style.background="#fde2e2";w.textContent="This browser could not start the app. Please open the link in Chrome (Android) or Safari (iPhone). "+errs.join(" | ")}},4000);
+})();
+</script>
 <script>
 // ===== EDIT THIS: site list [code, name, city]. Or use "Update site list (CSV)" in the app. =====
 const SITES=[];
 // ===== After deploying the Google Apps Script, paste its Web app URL and your team code here =====
-const CFG={api:"",key:""};
+const CFG={api:"",key:""};let TKMEM="",SL=null;
+try{if(location.hash.indexOf("#c=")===0){TKMEM=decodeURIComponent(location.hash.slice(3));try{localStorage.setItem("tk",TKMEM)}catch(e){}history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
 const T={
 pm:["Periodic Maintenance","आवधिक रखरखाव"],sc:["Service Call","सर्विस कॉल"],site:["Site (type to search)","साइट (खोजने के लिए लिखें)"],act:["Activity no.","गतिविधि संख्या"],tech:["Technician name","तकनीशियन का नाम"],mob:["Mobile","मोबाइल"],date:["Date","तारीख"],
 yes:["Yes","हाँ"],no:["No","नहीं"],na:["N/A","लागू नहीं"],punch:["Punch point","पंच पॉइंट"],rem:["Remarks","टिप्पणी"],ph:["Add photos","फोटो जोड़ें"],gen:["Generate PDF","PDF बनाएँ"],
 tk:["Ticket no. (optional)","टिकट नंबर (वैकल्पिक)"],bf:["Before work photos","काम से पहले की फोटो"],selfie:["Selfie","सेल्फी"],ppe:["Safety PPE","सुरक्षा PPE"],tools:["Tools","औज़ार"],spr:["Spares","स्पेयर"],
 af:["After work photos","काम के बाद की फोटो"],res:["Resolution","समाधान"],oth:["Other (write below)","अन्य (नीचे लिखें)"],spc:["Spares consumed","उपयोग किए गए स्पेयर"],itm:["Spare name","स्पेयर का नाम"],qty:["Qty","मात्रा"],
 add:["+ Add spare","+ स्पेयर जोड़ें"],spp:["Consumed spare photos","उपयोग किए स्पेयर की फोटो"],sel:["Select…","चुनें…"],ps:["Punch points","पंच पॉइंट"],none:["None","कोई नहीं"],csv:["Update site list (CSV: code,name,city)","साइट सूची अपडेट करें (CSV)"],clr:["Clear form","फ़ॉर्म साफ़ करें"],
-ty_full:["Full PM this month: AC + DC chargers","इस महीने पूर्ण PM: AC + DC चार्जर"],ty_dc:["This month: DC chargers only","इस महीने: केवल DC चार्जर"],ty_dcs:["DC chargers only (no AC at this site)","केवल DC चार्जर (इस साइट पर AC नहीं)"],sub:["Submit to office","ऑफिस को भेजें"],pend:["Pending PM this month","इस महीने बाकी PM"],saved:["Saved on phone. It will upload when network is available.","फ़ोन में सेव हुआ। नेटवर्क आने पर अपलोड होगा।"],upl:["Uploading","अपलोड हो रहा है"],upok:["✓ Sent to office","✓ ऑफिस को भेज दिया गया"],nocfg:["Upload is not set up yet.","अपलोड अभी सेट नहीं है।"],orem:["Overall remarks","कुल टिप्पणी"],code:["Enter team code","टीम कोड डालें"],badkey:["Wrong team code. Reload the app and enter it again.","टीम कोड गलत है। ऐप फिर खोलकर सही कोड डालें।"],allst:["All states","सभी राज्य"],state:["State","राज्य"],nolist:["Site list not loaded. Check network, reload, and enter the correct team code.","साइट सूची लोड नहीं हुई। नेटवर्क देखें, पेज फिर खोलें और सही टीम कोड डालें।"],cam:["Take photo","फोटो खींचें"],gal:["Gallery","गैलरी"],need:["Please select a site from the list.","कृपया सूची से साइट चुनें।"],sph:["Section photos","सेक्शन की फोटो"]};
+ty_full:["Full PM this month: AC + DC chargers","इस महीने पूर्ण PM: AC + DC चार्जर"],ty_dc:["This month: DC chargers only","इस महीने: केवल DC चार्जर"],ty_dcs:["DC chargers only (no AC at this site)","केवल DC चार्जर (इस साइट पर AC नहीं)"],sub:["Submit to office","ऑफिस को भेजें"],pend:["Pending PM this month","इस महीने बाकी PM"],saved:["Saved on phone. It will upload when network is available.","फ़ोन में सेव हुआ। नेटवर्क आने पर अपलोड होगा।"],upl:["Uploading","अपलोड हो रहा है"],upok:["✓ Sent to office","✓ ऑफिस को भेज दिया गया"],nocfg:["Upload is not set up yet.","अपलोड अभी सेट नहीं है।"],orem:["Overall remarks","कुल टिप्पणी"],code:["Enter team code","टीम कोड डालें"],badkey:["Wrong team code. Reload the app and enter it again.","टीम कोड गलत है। ऐप फिर खोलकर सही कोड डालें।"],allst:["All states","सभी राज्य"],state:["State","राज्य"],retry:["Retry","फिर कोशिश करें"],nolist:["Site list not loaded. Check network, reload, and enter the correct team code.","साइट सूची लोड नहीं हुई। नेटवर्क देखें, पेज फिर खोलें और सही टीम कोड डालें।"],cam:["Take photo","फोटो खींचें"],gal:["Gallery","गैलरी"],nomatch:["No matching site","कोई साइट नहीं मिली"],more:["more – keep typing to narrow down","और – लिखकर खोजें"],need:["Please select a site from the list.","कृपया सूची से साइट चुनें।"],sph:["Section photos","सेक्शन की फोटो"]};
 const RES=[["Replaced faulty part","खराब पार्ट बदला गया"],["Charger reset / restarted","चार्जर रीसेट / रीस्टार्ट किया"],["Software / firmware updated","सॉफ्टवेयर / फर्मवेयर अपडेट किया"],["Loose connection tightened","ढीला कनेक्शन कसा गया"],["Cleaned and tested OK","सफाई कर जाँच ठीक"],["No fault found, tested OK","कोई खराबी नहीं मिली, जाँच ठीक"],["Customer / vehicle side issue","ग्राहक / वाहन की समस्या"],["Escalated, pending","आगे भेजा गया, लंबित"]];
 const HI=["ट्रांसफॉर्मर में तेल रिसाव की जाँच करें और असामान्य आवाज़ सुनें|SEB मीटर चालू है, डिस्प्ले दिख रहा है, एन्क्लोज़र सील के साथ सही है|ट्रांसफॉर्मर में न्यूट्रल अर्थिंग (2 नग) और बॉडी अर्थिंग (2 नग) दिए गए हैं|ट्रांसफॉर्मर न्यूट्रल कनेक्शन अर्थ पिट से सही जुड़ा है, बॉडी अर्थिंग से मिला हुआ नहीं है|LT साइड फ्यूज़ लगे हैं और रेटिंग चार्जर की पूरी क्षमता के लिए पर्याप्त है|सीधी धूप में खुले टर्मिनेशन/केबल की स्थिति|लाइटनिंग अरेस्टर लगा है, खराब नहीं है और अलग अर्थ पिट से जुड़ा है", "कोई केबल कटी हुई या जली/रंग उड़ी हुई नहीं दिख रही (केबल एली)|केबल एली के सभी डमी होल सील किए गए हैं|सर्ज प्रोटेक्शन डिवाइस ठीक है, लाल फ्लैग इंडिकेटर नहीं है|PDB से कोई ढीला या अस्थायी कनेक्शन नहीं है|सभी इंडिकेशन लैंप चालू हैं (फेज़ / ON / OFF / Trip)|MFM चालू है और रीडिंग दिखा रहा है|मल्टीमीटर से MFM का वोल्टेज और करंट मिलाकर जाँचें|MFM पैनल के दरवाज़े से सुरक्षित है; IOT टेलीमेट्री डिवाइस पैनल के अंदर सही लगा है|पैनल के अंदर या आसपास चूहों की बीट के निशान|PDB अंदर-बाहर से धूल, गंदगी, जंग से मुक्त है; जंग हटाकर पेंट टच-अप करें|पैनल के पास पानी जमा होने के निशान|PDB के सामने इंसुलेशन मैट (IS15652 मार्क, बिना क्षति; आउटडोर पर लागू नहीं)|केबल ग्लैंड टाइट हैं, गैप नहीं है, साइज़ सही है|पैनल के दरवाज़े के अंदर SLD लगा है|MCCB / टर्मिनल ब्लॉक / टर्मिनेशन / लग / इंसुलेशन में जलने या विकृति के निशान|सप्लाई साइड पर N-E वोल्टेज मापें; अर्थ पिट से अर्थ इंटीग्रिटी जाँचें|MFM से PF, करंट, वोल्टेज, kW, kWh, डिमांड दर्ज करें|PDB का इमरजेंसी स्विच टेस्ट करें|PDB का दरवाज़ा ठीक से बंद होता है, लॉक काम करता है, नमी रोधी गैस्केट है|MCCB/RCBO/MCB बायपास स्थिति में नहीं है|डबल बॉडी अर्थिंग दी गई है और मज़बूती से जुड़ी है|MCCB/RCCB की सेटिंग और रेटिंग जुड़े चार्जर के अनुकूल है|MCCB के लिए इंसुलेटिंग श्राउड लगे हैं|MCCB / टर्मिनल / केबल में जलने के निशान, क्षति या विकृति|PDB में केबल एंट्री सुरक्षित और सील है|PDB के अंदर सभी केबल/टर्मिनेशन की कसावट जाँचें|ELR सेटिंग दर्ज करें (30 mA से अधिक नहीं होनी चाहिए)", "सभी लाइटें जल रही हैं|लाइट फिक्सचर मज़बूती से लगे हैं, लटक नहीं रहे", "अर्थ पिट की पहचान के लिए मार्किंग है और आसानी से पहुँचा जा सकता है|अर्थ रेज़िस्टेंस दर्ज करें, पिट और ग्रिड (हर छह महीने में)|अर्थ पिट कवर/नेम प्लेट पर रेज़िस्टेंस, टेस्ट और अगली तारीख दर्ज करें|अर्थ पिट के नट-बोल्ट: जंग और कसावट (SS नट-बोल्ट ज़रूरी)", "CCTV पावर केबल का रूट और भौतिक स्थिति ठीक है|CSOM/Ops एक्ज़ीक्यूटिव से CCTV चालू होने की पुष्टि करें|CCTV पोल और फाउंडेशन ठीक है: जंग/पेंट/कसावट", "पावर आउटेज / चार्जर लॉग दर्ज करें|खराब चार्जर में MCB/RCBO ट्रिपिंग दर्ज करें; फोटो साझा करें|चार्जर डिस्प्ले पर HMI एरर दर्ज करें|चलते समय असामान्य आवाज़|गन, कनेक्टर, कैबिनेट, रिट्रैक्टर, ब्रांडिंग पर भौतिक क्षति|दरवाज़े और लॉक ठीक काम कर रहे हैं, कोई क्षति नहीं|सभी फाउंडेशन बोल्ट टाइट हैं और ज़रूरत के अनुसार लगे हैं|सभी केबल कनेक्शन टाइट हैं, कोई विकृति नहीं|इमरजेंसी पुश बटन काम कर रहा है|चार्जर के अंदर स्मोक डिटेक्टर चालू है (हरी LED ब्लिंक कर रही है)|MCCB से पहले चार्जर इनपुट पर वोल्टेज दर्ज करें (L-L, L-N, N-E, L-E)|बैटरी वोल्टेज दर्ज करें, अलग-अलग और कुल|एयर फिल्टर और कूलिंग फैन की सफाई / एयर ब्लोअर से (यदि लागू हो)|कैबिनेट में ग्लैंड पर गन केबल ठीक से कसी हुई है|गन के मेटल कॉन्टैक्ट भाग IPA घोल से साफ करें|चार्जर कैबिनेट साफ किया गया|चार्जर केबल साफ की गई और होल्डर में सही लगाई गई|यदि वाहन से जुड़ा है: डिमांड, सप्लाई वोल्टेज और करंट के साथ डिस्प्ले की फोटो|गन केबल रिट्रैक्टर काम कर रहा है और सामान्य स्थिति में लौटता है|फाउंडेशन में कोई क्षति हो तो दर्ज करें", "क्षेत्र में कबाड़ / ज्वलनशील / अनावश्यक सामान नहीं है|पान के दाग / सिगरेट / कचरा साफ किया गया|चार्जर और पार्किंग क्षेत्र में पानी का रिसाव / जमाव|क्षेत्र साफ-सुथरा है और घास-झाड़ी से मुक्त है|कैनोपी / चार्जर में पक्षियों का घोंसला या उनके रहने के निशान", "अस्पताल, एम्बुलेंस, फायर और EV कॉल सेंटर के संपर्क विवरण साफ दिखते हैं|फायर एक्सटिंग्विशर की स्थिति: प्रेशर गेज, होज़, लॉक, जंग|फायर एक्सटिंग्विशर SOP के अनुसार निर्धारित जगह पर हैं|फायर एक्सटिंग्विशर का मेक, टाइप, संख्या और एक्सपायरी दर्ज करें|एक्सटिंग्विशर चार्ज हैं, उपयोग के लिए तैयार हैं, वैलिडिटी/टेस्ट सर्टिफिकेट के साथ", "लाइट फिक्सचर मज़बूती से लगे, साफ और चालू हैं|चार्जर सॉकेट / PDB / लाइटिंग में कोई ढीला या खुला तार नहीं है|ड्राइववे में गड्ढे/क्षति नहीं है|कैनोपी कॉलम पर मज़बूती से लगी है; बोल्ट ढीले, जंग या रंग फीका नहीं|बोलार्ड फाउंडेशन ठीक है, जंग-मुक्त है, RCC में मज़बूत है, ऊपर सफेद रिफ्लेक्टर टेप लगा है|खुली नालियाँ / मैनहोल ढके हैं और कचरा/मिट्टी से मुक्त हैं", "कैनोपी और फॉल्स सीलिंग में रिसाव या छेद|छत की शीट के किनारों / स्क्रू होल के पास जंग या क्षति|फाउंडेशन स्ट्रक्चर और कैनोपी के हिस्सों में क्षति या जंग नहीं है|फाउंडेशन का ग्रेनाइट फ़र्श बिना दरार/क्षति के है|पार्किंग की निर्धारित मार्किंग मौजूद है", "साइनेज सही सलामत हैं, क्षतिग्रस्त नहीं, ठीक से लगे हैं|साइनेज का रंग फीका नहीं पड़ा है|चार्जर उपयोग के DOs & DON'Ts उपलब्ध हैं"];
 const SEC=[
@@ -61,17 +74,17 @@ function el(tag,at,...kids){const e=document.createElement(tag);for(const k in a
 let S={l:0,m:"pm",h:{date:today()},a:{},ph:{},sc:{date:today(),spares:[{n:"",q:""}]},sp:{}};
 try{const d=JSON.parse(localStorage.getItem("fr")||"null");if(d){S.l=d.l||0;S.m=d.m||"pm";S.h=d.h||S.h;S.a=d.a||{};S.sc=Object.assign(S.sc,d.sc||{});if(d.d!==today()){S.h.date=today();S.sc.date=today()}}}catch(e){}
 function save(){try{localStorage.setItem("fr",JSON.stringify({l:S.l,m:S.m,h:S.h,a:S.a,sc:S.sc,d:today()}))}catch(e){}}
-function sites(){try{const x=JSON.parse(localStorage.getItem("sites")||"null");if(x&&x.length)return x}catch(e){}return SITES}
+function sites(){if(SL)return SL;try{const x=JSON.parse(localStorage.getItem("sites")||"null");if(x&&x.length)return x}catch(e){}return SITES}
 function parseCsv(tx){const rows=tx.split(/\r?\n/).map(r=>r.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(x=>x.trim().replace(/^"|"$/g,""))).filter(r=>r[0]&&r[1]);
 let ix=[0,1,2,3,4,5];if(rows[0]&&/code/i.test(rows[0][0])){const h=rows.shift().map(x=>x.toLowerCase()),f=re=>h.findIndex(x=>re.test(x));ix=[f(/code/),f(/name/),f(/city/),f(/active/),f(/^ac/),f(/full/)]}
 return rows.map(r=>ix.map(i=>i<0?"":r[i]||""))}
 function findSite(v){const k=(v||S.h.site||"").split(" – ")[0];return sites().find(x=>x[0]===k)}
 function pmInfo(){const x=findSite();if(!x)return null;const m=+(S.h.date||today()).slice(5,7),fm=+x[5],full=fm?((m-fm)%3+3)%3===0:[11,2,5,8].includes(m),ac=!/^n/i.test(x[4]||"y");return{k:!ac?"ty_dcs":full?"ty_full":"ty_dc"}}
 const tyLabel=()=>{const i=pmInfo();return i?t(i.k):""};
-let DONE=new Set(),META={},SF="";try{SF=localStorage.getItem("sf")||""}catch(e){}
+let DONE=new Set(),META={},SF="",CB=null;try{SF=localStorage.getItem("sf")||""}catch(e){}
 try{const d=JSON.parse(localStorage.getItem("done")||"null");if(d&&d.mo===today().slice(0,7))DONE=new Set(d.d)}catch(e){}
 const act=()=>sites().filter(s=>!/^n/i.test(s[3]||"y")),lab=s=>s[0]+" – "+s[1]+" ("+s[2]+(s[6]?", "+s[6]:"")+")"
-function fillSites(){const d=$("#sl");d.textContent="";act().filter(s=>(!SF||s[6]===SF)&&(S.m==="sc"||!DONE.has(s[0]))).forEach(s=>d.append(el("option",{value:lab(s)})))}
+function fillSites(){if(CB)CB()}
 function pend(){const box=el("div"),pl=el("div",{class:"c",style:"display:none"});
   box.append(el("button",{onclick:()=>{const open=pl.style.display==="none";pl.style.display=open?"":"none";pl.textContent="";if(!open)return;const p=act().filter(s=>(!SF||s[6]===SF)&&!DONE.has(s[0]));
     pl.append(el("b",{},t("pend")+": "+p.length+" / "+act().filter(s=>!SF||s[6]===SF).length),el("div",{style:"font-size:.85rem"},p.map(s=>el("div",{},lab(s)))))}},"📋 "+t("pend")),pl);return box}
@@ -87,15 +100,26 @@ function photos(store,key,label,front){
 function siteField(o){
   const stl=[],seen={};sites().forEach(x=>{if(x[6]&&!seen[x[6]]){seen[x[6]]=1;stl.push(x[6])}});
   const sel=el("select",{},el("option",{value:""},t("allst")),stl.map(x=>el("option",{value:x},x)));sel.value=SF;
-  sel.onchange=()=>{SF=sel.value;try{localStorage.setItem("sf",SF)}catch(e){}fillSites()};
-  const i=el("input",{list:"sl",placeholder:t("site"),value:o.site||""});i.oninput=()=>{o.site=i.value;save()};i.onfocus=()=>i.select();
-  return (stl.length>1?[el("label",{},t("state")),sel]:[]).concat([el("label",{},t("site")),i])}
+  const i=el("input",{placeholder:t("site"),value:o.site||"",autocomplete:"off",autocapitalize:"off"}),ul=el("ul",{style:"display:none"}),box=el("div",{class:"cb"},i,ul);
+  const opts=()=>act().filter(x=>(!SF||x[6]===SF)&&(S.m==="sc"||!DONE.has(x[0])));
+  const hide=()=>{ul.style.display="none"};
+  const draw=()=>{const q=i.value.toLowerCase().split(/\s+/).filter(Boolean),all=opts().filter(x=>{const L=lab(x).toLowerCase();return q.every(w=>L.indexOf(w)>=0)});
+    ul.textContent="";all.slice(0,50).forEach(x=>{const li=el("li",{},x[0]+" – "+x[1],el("small",{},x[2]+(x[6]?", "+x[6]:"")));li.onclick=()=>pick(x);ul.append(li)});
+    if(!all.length)ul.append(el("li",{class:"mu"},t("nomatch")));else if(all.length>50)ul.append(el("li",{class:"mu"},"+"+(all.length-50)+" "+t("more")));
+    ul.style.display="block"};
+  const pick=x=>{const v=lab(x);i.value=v;o.site=v;save();hide();const ev=new Event("input",{bubbles:true});ev.pk=1;i.dispatchEvent(ev);i.blur()};
+  sel.onchange=()=>{SF=sel.value;try{localStorage.setItem("sf",SF)}catch(e){}CB()};
+  i.onfocus=()=>{i.select();draw();setTimeout(()=>{try{box.scrollIntoView(true)}catch(e){}},300)};
+  i.oninput=e=>{if(e.pk)return;const v=i.value,m=opts().find(x=>lab(x)===v);o.site=m?v:"";save();draw()};
+  i.onblur=()=>setTimeout(hide,250);
+  CB=()=>{if(ul.style.display!=="none")draw()};
+  return (stl.length>1?[el("label",{},t("state")),sel]:[]).concat([el("label",{},t("site")),box])}
 function fld(o,k,lab,type){const i=el("input",{type:type||"text",value:o[k]||""});i.oninput=()=>{o[k]=i.value;save()};return [el("label",{},lab),i]}
 function render(){
   const A=$("#app");A.textContent="";
   fillSites();
   if(CFG.api&&!getKey()){const ci=el("input",{placeholder:t("code"),autocomplete:"off"});
-    A.append(el("div",{class:"c"},el("label",{},t("code")),ci,el("button",{class:"on",onclick:()=>{const v=ci.value.trim();if(v){localStorage.setItem("tk",v);setSt("");render();refreshDone();flush()}}},"OK")))}
+    A.append(el("div",{class:"c"},el("label",{},t("code")),ci,el("button",{class:"on",onclick:()=>{const v=ci.value.trim();if(v){TKMEM=v;try{localStorage.setItem("tk",v)}catch(e){}setSt("");render();refreshDone();flush()}}},"OK")))}
   document.documentElement.lang=L()?"hi":"en";
   A.append(el("div",{class:"top"},
     el("button",{class:S.m==="pm"?"on":"",onclick:()=>{S.m="pm";save();render()}},t("pm")),
@@ -154,9 +178,10 @@ function scBuild(){
 const STY='<meta charset="utf-8"><style>body{font:12px sans-serif;max-width:900px;margin:auto}table{border-collapse:collapse;width:100%;margin-bottom:8px}td,th{border:1px solid #888;padding:3px;text-align:left;vertical-align:top}img{width:48%;height:auto;margin:1%;border:1px solid #888;page-break-inside:avoid}.np{margin:8px 0}@media print{.np{display:none}}h3{background:#ddd;padding:4px}.pr td{background:#ffd6d6}</style>';
 function idb(op,v){return new Promise((res,rej)=>{const o=indexedDB.open("fr",1);o.onupgradeneeded=()=>o.result.createObjectStore("q",{keyPath:"rid"});o.onerror=()=>rej(o.error);
   o.onsuccess=()=>{const s=o.result.transaction("q",op==="all"?"readonly":"readwrite").objectStore("q"),r=op==="put"?s.put(v):op==="del"?s.delete(v):s.getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}})}
-function setSt(m){const e=$("#st");e.textContent=m||"";e.style.display=m?"block":"none"}
-function getKey(){return CFG.key||localStorage.getItem("tk")||""}
-async function post(o){o.k=getKey();const r=await fetch(CFG.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),j=await r.json();if(!j.ok){if(j.e==="key")localStorage.removeItem("tk");throw new Error(j.e||"fail")}}
+function setSt(m,retry){const e=$("#st");e.textContent=m||"";if(m&&retry){e.append(el("button",{style:"margin-left:8px",onclick:()=>{setSt("");refreshDone()}},t("retry")))}e.style.display=m?"block":"none"}
+function getKey(){try{return CFG.key||localStorage.getItem("tk")||TKMEM}catch(e){return CFG.key||TKMEM}}
+function clearKey(){TKMEM="";try{localStorage.removeItem("tk")}catch(e){}}
+async function post(o){o.k=getKey();const r=await fetch(CFG.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}),j=await r.json();if(!j.ok){if(j.e==="key")clearKey();throw new Error(j.e||"fail")}}
 let busy=0;
 async function flush(){if(busy||!CFG.api)return;busy=1;
   try{const q=await idb("all");for(const r of q){
@@ -171,13 +196,22 @@ async function send(b){
   await idb("put",{rid:r.m.type+"_"+r.m.code+"_"+Date.now().toString(36),m:r.m,h:STY+'<p class="np"><button onclick="print()">Print / Save as PDF</button></p>'+r.h,ph:ph});
   if(r.m.type==="PM"){S.h={date:today()};S.a={};S.ph={}}else{S.sc={date:today(),spares:[{n:"",q:""}]};S.sp={}}
   save();render();window.scrollTo(0,0);flush()}
-function refreshDone(){if(!CFG.api)return;const miss=()=>{if(!sites().length)setSt(t("nolist"))};
-  const k=getKey();if(!k)return miss();const mo=today().slice(0,7);
-  fetch(CFG.api+"?a=sites&k="+encodeURIComponent(k)+"&mo="+mo).then(r=>r.json()).then(j=>{
-    if(j.ok){const ch=localStorage.getItem("sites")!==JSON.stringify(j.sites);localStorage.setItem("sites",JSON.stringify(j.sites));DONE=new Set(j.done);localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}));setSt("");const stale=(S.h.site&&!findSite(S.h.site))||(S.sc.site&&!findSite(S.sc.site));if(stale){if(S.h.site&&!findSite(S.h.site))S.h.site="";if(S.sc.site&&!findSite(S.sc.site))S.sc.site="";save()}(ch||stale)?render():fillSites()}
-    else{if(j.e==="key"){localStorage.removeItem("tk");render()}miss()}}).catch(miss)}
+function jsonp(url){return new Promise((res,rej)=>{const cb="cb"+Date.now(),sc=document.createElement("script");
+  const clean=()=>{clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=null}if(sc.parentNode)sc.parentNode.removeChild(sc)};
+  const tm=setTimeout(()=>{clean();rej(new Error("timeout"))},20000);
+  window[cb]=d=>{clean();res(d)};sc.onerror=()=>{clean();rej(new Error("blocked"))};sc.src=url+"&callback="+cb;document.head.appendChild(sc)})}
+function getList(url){return fetch(url).then(r=>r.json()).catch(()=>jsonp(url))}
+function refreshDone(){if(!CFG.api)return;const miss=r=>{if(!sites().length)setSt(t("nolist")+(r?" ("+r+")":""),1)};
+  const k=getKey();if(!k)return;const mo=today().slice(0,7);
+  getList(CFG.api+"?a=sites&k="+encodeURIComponent(k)+"&mo="+mo).then(j=>{
+    if(j&&j.ok){let ch=true;try{ch=localStorage.getItem("sites")!==JSON.stringify(j.sites)}catch(e){}
+      SL=j.sites;DONE=new Set(j.done);try{localStorage.setItem("sites",JSON.stringify(j.sites));localStorage.setItem("done",JSON.stringify({mo:mo,d:j.done}))}catch(e){}
+      setSt("");const stale=(S.h.site&&!findSite(S.h.site))||(S.sc.site&&!findSite(S.sc.site));
+      if(stale){if(S.h.site&&!findSite(S.h.site))S.h.site="";if(S.sc.site&&!findSite(S.sc.site))S.sc.site="";save()}
+      (ch||stale)?render():fillSites()}
+    else{if(j&&j.e==="key"){clearKey();render()}miss(j&&j.e?j.e:"server")}}).catch(e=>miss(e&&e.message?e.message:"network"))}
 window.addEventListener("online",flush);
-render();
+render();window.__ok=1;
 function start(){refreshDone();idb("all").then(q=>{if(q.length){setSt(t("saved"));flush()}}).catch(()=>{})}
 fetch("config.txt?"+Date.now()).then(r=>r.ok?r.text():"").catch(()=>"").then(tx=>{
   let u=(tx.match(/https:\/\/script\.google\.com\/[^\s"']+/)||[""])[0];
